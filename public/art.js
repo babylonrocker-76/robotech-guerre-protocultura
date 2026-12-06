@@ -15,11 +15,11 @@ let uid = 0;
 function limb(x1, y1, x2, y2, w, fill, stroke = '#0b1020') {
   const a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
   const len = Math.hypot(x2 - x1, y2 - y1);
-  return `<g transform="translate(${x1} ${y1}) rotate(${a})"><rect x="${-w / 2}" y="${-w / 2}" width="${len + w}" height="${w}" rx="${w / 2.6}" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/><line x1="${w * .2}" y1="${-w * .22}" x2="${len}" y2="${-w * .22}" stroke="#ffffff55" stroke-width="1"/></g>`;
+  return `<g transform="translate(${x1} ${y1}) rotate(${a})"><rect x="${-w / 2}" y="${-w / 2}" width="${len + w}" height="${w}" rx="${w / 2.6}" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/><rect x="${-w / 2 + 2}" y="${-w / 2 + 1.5}" width="${len + w - 4}" height="${w * .22}" rx="1" fill="#ffffff66"/><rect x="${-w / 2 + 1}" y="${w * .18}" width="${len + w - 2}" height="${w * .3}" rx="1" fill="#00000040"/></g>`;
 }
-const joint = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#0b1020" stroke-width="1.1"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#ffffff44"/>`;
-const poly = (pts, fill, extra = '') => `<polygon points="${pts}" fill="${fill}" stroke="#0b1020" stroke-width="1.2" stroke-linejoin="round" ${extra}/>`;
-const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" stroke="#0b1020" stroke-width="1.2" stroke-linejoin="round" ${extra}/>`;
+const joint = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#07070d" stroke-width="1.8"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#ffffff44"/>`;
+const poly = (pts, fill, extra = '') => `<polygon points="${pts}" fill="${fill}" stroke="#07070d" stroke-width="1.9" stroke-linejoin="round" ${extra}/>`;
+const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" stroke="#07070d" stroke-width="1.9" stroke-linejoin="round" ${extra}/>`;
 const glow = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .45}" fill="#fff"/>`;
 const panel = (d) => `<path d="${d}" fill="none" stroke="#0b102088" stroke-width=".8"/>`;
 const flame = (x, y, len, dir = 1, c = '#7dd3fc') => `<path d="M${x} ${y - 4} Q${x + dir * len * .6} ${y} ${x + dir * len} ${y} Q${x + dir * len * .6} ${y} ${x} ${y + 4} Z" fill="${c}" opacity=".85"/><path d="M${x} ${y - 2} Q${x + dir * len * .4} ${y} ${x + dir * len * .7} ${y} Q${x + dir * len * .4} ${y} ${x} ${y + 2} Z" fill="#fff"/>`;
@@ -31,31 +31,40 @@ const missileRack = (x, y, cols, rows, s = 5) => {
 
 // ── Sfondi ──
 function background(id, color, scene) {
-  const sky = scene === 'air' ? [darken(color, .55), '#0a1330'] : scene === 'space' ? ['#050816', '#0b1020'] : [darken(color, .6), '#0b1020'];
-  let stars = '';
-  let s = id.length * 97;
+  let s = id.length * 97 + id.charCodeAt(0);
   const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  for (let i = 0; i < 26; i++) stars += `<circle cx="${(rnd() * 240).toFixed(1)}" cy="${(rnd() * 80).toFixed(1)}" r="${(rnd() * .9 + .2).toFixed(2)}" fill="#fff" opacity="${(rnd() * .6 + .2).toFixed(2)}"/>`;
+  let stars = '';
+  for (let i = 0; i < 30; i++) stars += `<circle cx="${(rnd() * 240).toFixed(1)}" cy="${(rnd() * 70).toFixed(1)}" r="${(rnd() * .9 + .2).toFixed(2)}" fill="#fff" opacity="${(rnd() * .7 + .2).toFixed(2)}"/>`;
+  // raggi radiali dietro al soggetto (effetto "impatto" anni '80)
+  let rays = '';
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2, a2 = a + 0.06;
+    rays += `<path d="M120 66 L${(120 + Math.cos(a) * 260).toFixed(1)} ${(66 + Math.sin(a) * 260).toFixed(1)} L${(120 + Math.cos(a2) * 260).toFixed(1)} ${(66 + Math.sin(a2) * 260).toFixed(1)} Z"/>`;
+  }
+  const bands = [0, .18, .34, .48, .6].map((o, i) => `<stop offset="${o}" stop-color="${mix('#0a0f2a', mix(color, '#ff7a3c', .35), i / 4)}"/><stop offset="${[.18, .34, .48, .6, 1][i]}" stop-color="${mix('#0a0f2a', mix(color, '#ff7a3c', .35), i / 4)}"/>`).join('');
   let ground = '';
   if (scene !== 'air') {
-    ground = `<path d="M0 104 L30 96 L52 100 L80 90 L110 98 L140 92 L170 99 L200 89 L240 97 L240 130 L0 130 Z" fill="${darken(color, .82)}"/>
-      <path d="M0 112 L40 106 L90 110 L140 104 L190 110 L240 106 L240 130 L0 130 Z" fill="${darken(color, .9)}"/>
-      <g stroke="${color}" stroke-opacity=".25" stroke-width=".7">${[116, 121, 126].map((y) => `<line x1="0" y1="${y}" x2="240" y2="${y}"/>`).join('')}${[-80, -40, 0, 40, 80].map((dx) => `<line x1="${120 + dx * .4}" y1="110" x2="${120 + dx * 2}" y2="130"/>`).join('')}</g>`;
+    ground = `<path d="M0 98 L22 92 L40 95 L58 84 L74 93 L96 89 L118 95 L150 86 L170 94 L196 82 L214 92 L240 88 L240 130 L0 130 Z" fill="${darken(color, .78)}" stroke="#07070d" stroke-width="1.2"/>
+      <path d="M0 110 L60 104 L130 109 L190 102 L240 107 L240 130 L0 130 Z" fill="#07070d"/>
+      <g stroke="${lighten(color, .3)}" stroke-opacity=".35" stroke-width=".8">${[114, 119, 125].map((y) => `<line x1="0" y1="${y}" x2="240" y2="${y}"/>`).join('')}</g>`;
   } else {
-    ground = `<g stroke="#ffffff" stroke-opacity=".18" stroke-width="1">${Array.from({ length: 9 }, () => { const y = (rnd() * 110 + 10).toFixed(1); const x = (rnd() * 200).toFixed(1); return `<line x1="${x}" y1="${y}" x2="${(+x + 30 + rnd() * 40).toFixed(1)}" y2="${y}"/>`; }).join('')}</g>
-      <ellipse cx="120" cy="150" rx="200" ry="40" fill="${color}" opacity=".12"/>`;
+    ground = `<path d="M-10 108 Q40 96 90 104 Q140 112 190 100 Q220 94 250 100 L250 130 L-10 130 Z" fill="${mix(color, '#ffffff', .25)}" opacity=".35"/>
+      <path d="M-10 118 Q50 108 110 116 Q170 124 250 112 L250 130 L-10 130 Z" fill="${mix(color, '#ffffff', .5)}" opacity=".35"/>
+      <g stroke="#ffffff" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round">${Array.from({ length: 12 }, () => { const y = (rnd() * 110 + 8).toFixed(1); const x = (rnd() * 200 - 10).toFixed(1); return `<line x1="${x}" y1="${y}" x2="${(+x + 24 + rnd() * 50).toFixed(1)}" y2="${y}"/>`; }).join('')}</g>`;
   }
   return `<defs>
-      <linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[0]}"/></linearGradient>
-      <radialGradient id="halo-${id}" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
-      <linearGradient id="body-${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${lighten(color, .45)}"/><stop offset=".5" stop-color="${color}"/><stop offset="1" stop-color="${darken(color, .45)}"/></linearGradient>
-      <linearGradient id="dark-${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${darken(color, .25)}"/><stop offset="1" stop-color="${darken(color, .7)}"/></linearGradient>
-      <linearGradient id="metal-${id}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset=".55" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>
-      <linearGradient id="white-${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa6bf"/></linearGradient>
-      <filter id="sh-${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".6"/></filter>
+      <linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1">${bands}</linearGradient>
+      <radialGradient id="halo-${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d5" stop-opacity=".9"/><stop offset=".35" stop-color="${lighten(color, .3)}" stop-opacity=".6"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="body-${id}" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${lighten(color, .55)}"/><stop offset=".22" stop-color="${lighten(color, .55)}"/><stop offset=".22" stop-color="${lighten(color, .12)}"/><stop offset=".62" stop-color="${lighten(color, .12)}"/><stop offset=".62" stop-color="${darken(color, .32)}"/><stop offset="1" stop-color="${darken(color, .32)}"/></linearGradient>
+      <linearGradient id="dark-${id}" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${darken(color, .2)}"/><stop offset=".5" stop-color="${darken(color, .2)}"/><stop offset=".5" stop-color="${darken(color, .55)}"/><stop offset="1" stop-color="${darken(color, .55)}"/></linearGradient>
+      <linearGradient id="metal-${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset=".3" stop-color="#f1f5f9"/><stop offset=".3" stop-color="#a3adbd"/><stop offset=".7" stop-color="#a3adbd"/><stop offset=".7" stop-color="#4b5563"/><stop offset="1" stop-color="#4b5563"/></linearGradient>
+      <linearGradient id="white-${id}" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe5ef"/><stop offset=".7" stop-color="#dfe5ef"/><stop offset=".7" stop-color="#8e9ab3"/><stop offset="1" stop-color="#8e9ab3"/></linearGradient>
+      <filter id="sh-${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="0" flood-color="#000" flood-opacity=".55"/></filter>
     </defs>
     <rect width="240" height="130" fill="url(#sky-${id})"/>${stars}
-    <circle cx="120" cy="70" r="70" fill="url(#halo-${id})"/>
+    <circle cx="${scene === 'air' ? 178 : 120}" cy="${scene === 'air' ? 40 : 70}" r="${scene === 'air' ? 26 : 46}" fill="${mix(color, '#ffd9a0', .6)}" opacity=".55"/>
+    <g fill="#ffffff" opacity=".07">${rays}</g>
+    <circle cx="120" cy="66" r="60" fill="url(#halo-${id})" opacity=".55"/>
     ${ground}`;
 }
 
@@ -66,54 +75,72 @@ const F = {};
 F.jet = (c, o = {}) => {
   const { B, D, M, W } = c;
   const twin = o.twin !== false;
-  const nose = o.nose || 58;
-  return `<g transform="translate(120 66) rotate(${o.rot ?? -18}) scale(${o.scale || 1})">
-    ${flame(-62, -7, -26)}${flame(-62, 7, -26)}
-    ${path(`M${nose} 0 L30 -6 L-6 -9 L-34 -52 L-46 -52 L-30 -10 L-58 -10 L-64 -4 L-64 4 L-58 10 L-30 10 L-46 52 L-34 52 L-6 9 L30 6 Z`, W)}
-    ${path(`M-6 -9 L-34 -52 L-40 -52 L-22 -10 Z M-6 9 L-34 52 L-40 52 L-22 10 Z`, B)}
-    ${twin ? path('M-40 -10 L-62 -26 L-66 -26 L-56 -10 Z M-40 10 L-62 26 L-66 26 L-56 10 Z', D) : path('M-44 -2 L-66 -6 L-66 6 L-44 2 Z', D)}
-    ${path(`M${nose - 6} 0 L28 -4 L-20 -5 L-20 5 L28 4 Z`, B)}
-    <path d="M30 -3.6 Q40 0 30 3.6 L14 3 L14 -3 Z" fill="#38bdf8" stroke="#0b1020" stroke-width="1"/><path d="M28 -2 Q34 0 28 1 L18 1 L18 -2 Z" fill="#e0f2fe"/>
-    ${panel('M-6 -9 L-6 9 M-30 -10 L-30 10 M10 -6 L10 6')}
+  const n = o.nose || 62;
+  const half = (sgn) => {
+    const y = (v) => v * sgn;
+    return `
+    ${path(`M-50 ${y(9)} L-6 ${y(9)} L-2 ${y(17)} L-48 ${y(17)} Z`, D)}
+    ${path(`M14 ${y(12)} L-14 ${y(60)} L-26 ${y(60)} L-22 ${y(16)} Z`, W)}
+    ${path(`M4 ${y(28)} L-14 ${y(60)} L-26 ${y(60)} L-18 ${y(34)} Z`, B)}
+    <path d="M-22 ${y(57)} L-24 ${y(60)} L-15 ${y(60)} Z" fill="#ef4444"/>
+    ${twin ? path(`M-30 ${y(12)} L-50 ${y(28)} L-58 ${y(28)} L-46 ${y(12)} Z`, B) : ''}
+    ${path(`M-46 ${y(14)} L-60 ${y(30)} L-66 ${y(30)} L-58 ${y(14)} Z`, W)}
+    <rect x="-56" y="${sgn > 0 ? 9 : -17}" width="7" height="8" rx="2" fill="#1f2937" stroke="#07070d" stroke-width="1.2"/>
+    ${flame(-56, y(13), -30, 1, '#7dd3fc')}`;
+  };
+  return `<g transform="translate(124 64) rotate(${o.rot ?? -16}) scale(${o.scale || 1.05})">
+    ${half(-1)}${half(1)}
+    ${path(`M${n} 0 Q${n - 8} -5 40 -7 L18 -10 L18 -14 L-2 -14 L-6 -9 L-52 -9 L-52 9 L-6 9 L-2 14 L18 14 L18 10 L40 7 Q${n - 8} 5 ${n} 0 Z`, W)}
+    ${path('M18 -14 L-2 -14 L-6 -9 L18 -9 Z M18 14 L-2 14 L-6 9 L18 9 Z', D)}
+    ${path(`M${n - 2} 0 Q${n - 10} -2 44 -3 L44 3 Q${n - 10} 2 ${n - 2} 0 Z`, B)}
+    <path d="M42 -4.5 Q30 -5 20 -3.6 L20 3.6 Q30 5 42 4.5 Q48 0 42 -4.5 Z" fill="#38bdf8" stroke="#07070d" stroke-width="1.4"/>
+    <path d="M40 -3 Q32 -3.2 24 -2.4 L24 -.6 Q32 -1.2 40 -1 Z" fill="#e0f2fe"/>
+    ${path('M-6 -6 L-48 -6 L-48 6 L-6 6 Z', B)}
+    ${panel('M10 -9 L10 9 M-20 -6 L-20 6 M-34 -6 L-34 6')}
     ${o.rotor ? `<g opacity=".7"><ellipse cx="0" cy="0" rx="70" ry="9" fill="#cbd5e1" opacity=".35"/><line x1="-70" y1="0" x2="70" y2="0" stroke="#e2e8f0" stroke-width="2"/></g>` : ''}
-    ${o.pods ? `<rect x="-14" y="-38" width="16" height="6" rx="2" fill="${M}" stroke="#0b1020"/><rect x="-14" y="32" width="16" height="6" rx="2" fill="${M}" stroke="#0b1020"/>` : ''}
+    ${o.pods ? `<rect x="-18" y="-44" width="18" height="6" rx="2" fill="${M}" stroke="#07070d" stroke-width="1.2"/><rect x="-18" y="38" width="18" height="6" rx="2" fill="${M}" stroke="#07070d" stroke-width="1.2"/>` : ''}
   </g>`;
 };
 
-// Mecha umanoide (Battloid / Bioroide / Gosu)
+// Mecha umanoide (Battloid / Bioroide / Gosu): proporzioni da robot anime, gambe-motore e piedi grandi
 F.humanoid = (c, o = {}) => {
   const { B, D, M, W, E } = c;
   const head = o.head || 'visor';
   const torso = o.torsoFill || W;
   const sx = o.sx || 1;
   let headSvg;
-  if (head === 'visor') headSvg = `${path('M112 22 L128 22 L131 38 L109 38 Z', B)}<rect x="113" y="28" width="14" height="4" rx="1.5" fill="${E}"/>${o.lasers ? `<rect x="110" y="18" width="2" height="9" fill="${M}"/><rect x="128" y="18" width="2" height="9" fill="${M}"/>` : ''}`;
-  else if (head === 'bioroid') headSvg = `${path('M113 10 Q120 4 127 10 L130 36 L110 36 Z', B)}<path d="M114 24 L126 24 L124 30 L116 30 Z" fill="${E}"/>${path('M118 4 L122 4 L121 12 L119 12 Z', D)}`;
-  else if (head === 'invid') headSvg = `${path('M106 20 Q120 4 134 20 L132 38 L108 38 Z', B)}${glow(120, 26, 5, E)}`;
+  if (head === 'visor') headSvg = `${path('M113 16 L127 16 L130 22 L130 34 L110 34 L110 22 Z', W)}${path('M110 26 L130 26 L130 34 L110 34 Z', B)}<rect x="113" y="22" width="14" height="4" rx="1.5" fill="${E}" stroke="#07070d" stroke-width="1"/>${o.lasers ? `<rect x="107" y="14" width="3" height="12" fill="${M}" stroke="#07070d" stroke-width=".8"/><rect x="130" y="14" width="3" height="12" fill="${M}" stroke="#07070d" stroke-width=".8"/>` : ''}`;
+  else if (head === 'bioroid') headSvg = `${path('M113 8 Q120 2 127 8 L131 34 L109 34 Z', B)}<path d="M113 22 L127 22 L125 28 L115 28 Z" fill="${E}" stroke="#07070d"/>${path('M118 0 L122 0 L121 10 L119 10 Z', D)}`;
+  else if (head === 'invid') headSvg = `${path('M106 18 Q120 2 134 18 L132 36 L108 36 Z', B)}${glow(120, 24, 5, E)}`;
+  const leg = (x, dir) => `
+    ${limb(x, 78, x + dir * 4, 96, 14, 'url(#dark-ID)')}
+    ${path(`M${x - 11} 92 L${x + 11} 92 L${x + 13 + dir * 2} 104 L${x + 12 + dir * 3} 118 L${x - 10 + dir * 3} 118 L${x - 12} 104 Z`, W)}
+    ${path(`M${x - 12} 104 L${x + 13 + dir * 2} 104 L${x + 12 + dir * 3} 110 L${x - 11} 110 Z`, B)}
+    ${path(`M${x - 16 + dir * 3} 116 L${x + 16 + dir * 3} 116 L${x + 20 + dir * 3} 126 L${x - 20 + dir * 3} 126 Z`, M)}
+    ${joint(x + dir * 2, 92, 5, M)}`;
   return `<g transform="translate(120 0) scale(${sx} 1) translate(-120 0)">
-    ${o.wings ? `${poly('92,46 58,30 62,40 90,56', D)}${poly('148,46 182,30 178,40 150,56', D)}` : ''}
-    ${o.backpack ? `<rect x="102" y="38" width="36" height="26" rx="4" fill="${M}" stroke="#0b1020"/>${flame(108, 66, 14, 1, '#7dd3fc').replace('M108', 'M108')}` : ''}
-    ${limb(108, 82, 98, 104, 13, 'url(#dark-ID)')}${limb(132, 82, 142, 104, 13, 'url(#dark-ID)')}
-    ${limb(98, 104, 96, 122, 12, B)}${limb(142, 104, 144, 122, 12, B)}
-    ${path('M84 120 L106 120 L108 126 L82 126 Z', D)}${path('M134 120 L156 120 L158 126 L132 126 Z', D)}
-    ${joint(98, 104, 6, M)}${joint(142, 104, 6, M)}
-    ${path('M104 40 L136 40 L140 66 L130 84 L110 84 L100 66 Z', torso)}
-    ${path('M108 66 L132 66 L128 84 L112 84 Z', B)}
-    ${panel('M120 42 L120 66 M104 56 L136 56')}
-    ${o.chest ? o.chest : `<rect x="114" y="46" width="12" height="7" rx="2" fill="${D}"/>`}
-    ${path('M90 38 L106 36 L110 52 L92 56 Z', B)}${path('M150 38 L134 36 L130 52 L148 56 Z', B)}
-    ${limb(96, 52, 88, 74, 10, 'url(#dark-ID)')}${limb(144, 52, 152, 74, 10, 'url(#dark-ID)')}
-    ${limb(88, 74, 92, 90, 10, W)}${limb(152, 74, 152, 90, 10, W)}
-    ${joint(88, 74, 5, M)}${joint(152, 74, 5, M)}
-    ${o.gun ? `<g>${path('M146 84 L196 78 L198 86 L150 94 Z', M)}<rect x="160" y="88" width="8" height="12" rx="2" fill="${D}" stroke="#0b1020"/>${path('M196 79 L206 78 L206 84 L198 85 Z', D)}</g>` : ''}
-    ${o.blaster ? `<g>${path('M144 80 L180 70 L184 78 L150 90 Z', M)}<circle cx="183" cy="74" r="5" fill="${D}" stroke="#0b1020"/></g>` : ''}
-    ${o.claws ? `${path('M86 90 L78 104 L86 100 L90 108 L94 92 Z', M)}${path('M154 90 L162 104 L154 100 L150 108 L146 92 Z', M)}` : ''}
+    ${o.wings ? `${poly('94,44 54,26 58,36 92,54', D)}${poly('146,44 186,26 182,36 148,54', D)}` : ''}
+    ${o.backpack ? `${path('M98 30 L142 30 L146 58 L94 58 Z', M)}${path('M100 26 L92 6 L98 6 L106 26 Z M140 26 L148 6 L142 6 L134 26 Z', W)}` : ''}
+    ${leg(107, -1)}${leg(133, 1)}
+    ${path('M110 70 L130 70 L134 82 L106 82 Z', D)}
+    ${path('M102 36 L138 36 L142 58 L132 72 L108 72 L98 58 Z', torso)}
+    ${path('M108 58 L132 58 L130 72 L110 72 Z', B)}
+    <path d="M112 40 L128 40 L126 52 L114 52 Z" fill="#38bdf8" stroke="#07070d" stroke-width="1.3"/><path d="M114 42 L122 42 L121 46 L114 46 Z" fill="#e0f2fe"/>
+    ${o.chest ? o.chest : ''}
+    ${path('M84 34 L104 32 L108 50 L88 54 Z', B)}${path('M156 34 L136 32 L132 50 L152 54 Z', B)}
+    ${panel('M86 44 L106 42 M154 44 L134 42')}
+    ${limb(94, 50, 88, 70, 10, 'url(#dark-ID)')}${limb(146, 50, 152, 70, 10, 'url(#dark-ID)')}
+    ${path('M82 68 L96 68 L98 86 L84 86 Z', W)}${path('M144 68 L158 68 L156 86 L142 86 Z', W)}
+    ${path('M84 86 L96 86 L94 94 L86 94 Z', M)}${path('M144 86 L156 86 L154 94 L146 94 Z', M)}
+    ${joint(88, 68, 5, M)}${joint(152, 68, 5, M)}
+    ${o.gun ? `<g>${path('M144 84 L198 76 L200 84 L148 94 Z', M)}<rect x="160" y="86" width="8" height="13" rx="2" fill="#374151" stroke="#07070d" stroke-width="1.2"/>${path('M198 77 L210 75 L210 82 L200 83 Z', '#374151')}<rect x="176" y="78" width="10" height="3" fill="#ffffff88"/></g>` : ''}
+    ${o.blaster ? `<g>${path('M142 80 L180 68 L184 76 L148 90 Z', M)}<circle cx="183" cy="72" r="5" fill="${D}" stroke="#07070d" stroke-width="1.3"/></g>` : ''}
+    ${o.claws ? `${path('M84 92 L76 106 L84 102 L88 110 L92 94 Z', M)}${path('M156 92 L164 106 L156 102 L152 110 L148 94 Z', M)}` : ''}
     ${headSvg}
-    ${o.shoulderMissiles ? `${missileRack(86, 30, 3, 2, 5)}${missileRack(138, 30, 3, 2, 5)}` : ''}
+    ${o.shoulderMissiles ? `${missileRack(84, 26, 3, 2, 5)}${missileRack(140, 26, 3, 2, 5)}` : ''}
   </g>`;
 };
 
-// Destroid: torso massiccio su due gambe corte
 F.destroid = (c, o = {}) => {
   const { B, D, M, W, E } = c;
   const t = o.type || 'tomahawk';
@@ -132,9 +159,13 @@ F.destroid = (c, o = {}) => {
   if (t === 'golem') top = `${path('M106 30 L134 30 L136 48 L104 48 Z', W)}<circle cx="120" cy="40" r="5" fill="${E}" stroke="#0b1020"/>${glow(120, 40, 2, E)}`;
   const legW = t === 'monster' ? 18 : 15;
   return `<g>
-    ${limb(104, 88, 98, 112, legW, 'url(#dark-ID)')}${limb(136, 88, 142, 112, legW, 'url(#dark-ID)')}
-    ${path('M80 114 L110 114 L114 126 L76 126 Z', D)}${path('M130 114 L160 114 L164 126 L126 126 Z', D)}
-    ${joint(98, 110, 7, M)}${joint(142, 110, 7, M)}
+    ${[[100, -1], [140, 1]].map(([x, dir]) => `
+      ${limb(x, 90, x + dir * 2, 100, legW, 'url(#dark-ID)')}
+      ${path(`M${x - legW * .75} 98 L${x + legW * .75} 98 L${x + legW * .85 + dir * 2} 116 L${x - legW * .85 + dir * 2} 116 Z`, W)}
+      ${path(`M${x - legW * .8} 106 L${x + legW * .8} 106 L${x + legW * .85 + dir * 2} 112 L${x - legW * .85 + dir * 2} 112 Z`, B)}
+      ${path(`M${x - legW * 1.3 + dir * 2} 114 L${x + legW * 1.3 + dir * 2} 114 L${x + legW * 1.5 + dir * 2} 126 L${x - legW * 1.5 + dir * 2} 126 Z`, M)}
+      ${joint(x + dir, 98, 6, M)}`).join('')}
+    ${path(t === 'monster' ? 'M90 88 L150 88 L146 100 L94 100 Z' : 'M96 86 L144 86 L140 98 L100 98 Z', D)}
     ${path(t === 'monster' ? 'M78 46 L162 46 L170 70 L158 96 L82 96 L70 70 Z' : 'M86 44 L154 44 L160 66 L150 94 L90 94 L80 66 Z', W)}
     ${path(t === 'monster' ? 'M90 70 L150 70 L146 92 L94 92 Z' : 'M96 70 L144 70 L140 90 L100 90 Z', B)}
     ${panel('M120 46 L120 92 M84 66 L156 66')}
