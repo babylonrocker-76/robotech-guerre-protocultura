@@ -4,5 +4,7 @@ services:
     image: robotech-guerre-protocultura:latest
     container_name: robotech
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-5001}:5001"
+    environment:
+      - PORT=5001
     restart: unless-stopped

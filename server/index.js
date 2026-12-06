@@ -8,7 +8,7 @@ import { WebSocketServer } from 'ws';
 import { createRoom, addPlayer, removePlayer, applyAction, addChat, GameError } from './game.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5001;
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000; // stanze inattive eliminate dopo 6 ore
 
 const app = express();

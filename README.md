@@ -11,7 +11,7 @@ la grafica è originale (nessuna immagine copiata).
 docker compose up -d --build
 ```
 
-Poi ogni giocatore apre `http://<indirizzo-del-server>:3000` nel browser.
+Poi ogni giocatore apre `http://<indirizzo-del-server>:5001` nel browser.
 Per cambiare porta: `PORT=8080 docker compose up -d --build`.
 
 ## Avvio senza Docker
