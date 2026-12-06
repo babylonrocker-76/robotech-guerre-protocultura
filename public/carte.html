@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carte · Robotech: Guerre della Protocultura</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cards.css">
+  <style>
+    body { overflow: auto; }
+    .cat-head { position: sticky; top: 0; z-index: 5; background: rgba(11,16,32,.95); border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .cat-head h1 { margin: 0 16px 0 0; font-size: 20px; font-style: italic; color: var(--accent); }
+    .cat-head .grp { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cat-body { padding: 20px; }
+    .cat-body h2 { margin: 26px 0 12px; }
+    .cat-note { color: var(--muted); font-size: 12px; max-width: 900px; margin: 0 auto 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="cat-head no-print">
+    <h1>Carte del gioco</h1>
+    <div class="grp" id="f-filter"></div>
+    <div class="grp">
+      <button data-k="all" class="kbtn on">Tutte</button>
+      <button data-k="unit" class="kbtn">Unità</button>
+      <button data-k="char" class="kbtn">Personaggi</button>
+    </div>
+    <button id="btn-print" class="accent">Stampa (63 × 88 mm)</button>
+    <a href="/" style="margin-left:auto">Torna al gioco</a>
+  </header>
+  <main class="cat-body">
+    <p class="cat-note no-print">Immagini e schede tecniche caricate direttamente dal <a href="https://www.robotech-reference-guide.org/Mecha/mecha.html" target="_blank" rel="noopener">Robotech Reference Guide</a> (ogni carta rimanda alla sua scheda). Dove il sito non ha un'immagine la carta usa un'illustrazione originale. Ritratti dei personaggi: medaglioni originali sullo sfondo del loro mezzo.</p>
+    <div id="sections"></div>
+  </main>
+  <script type="module">
+    import { FACTIONS } from '/shared/data.js';
+    import { allCards } from '/cards.js';
+    const params = new URLSearchParams(location.search);
+    let fsel = params.get('f') || 'all';
+    let ksel = 'all';
+    const ff = document.getElementById('f-filter');
+    const mk = (id, label, color) => {
+      const b = document.createElement('button');
+      b.textContent = label; b.dataset.f = id;
+      if (color) b.style.borderLeft = `5px solid ${color}`;
+      b.onclick = () => { fsel = id; render(); };
+      ff.append(b);
+    };
+    mk('all', 'Tutte le fazioni');
+    for (const [id, f] of Object.entries(FACTIONS)) mk(id, f.short, f.color);
+    document.querySelectorAll('.kbtn').forEach((b) => b.onclick = () => { ksel = b.dataset.k; render(); });
+    document.getElementById('btn-print').onclick = () => window.print();
+    function render() {
+      ff.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.f === fsel));
+      document.querySelectorAll('.kbtn').forEach((b) => b.classList.toggle('on', b.dataset.k === ksel));
+      const out = [];
+      for (const [id, f] of Object.entries(FACTIONS)) {
+        if (fsel !== 'all' && fsel !== id) continue;
+        const c = allCards(id);
+        const cards = [...(ksel !== 'char' ? c.units : []), ...(ksel !== 'unit' ? c.characters : [])];
+        out.push(`<h2 class="no-print" style="color:${f.color}">${f.name}</h2><div class="card-grid">${cards.join('')}</div>`);
+      }
+      document.getElementById('sections').innerHTML = out.join('');
+    }
+    render();
+  </script>
+</body>
+</html>

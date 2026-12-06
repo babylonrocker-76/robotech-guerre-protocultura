@@ -4,6 +4,8 @@ import {
   key, parseKey, reachable, deployHexes, modeStats, unitMov, attackInfo, canAttackWith, targetsFor,
   incomeFor, tileAt, aceOf, distance,
 } from '/shared/rules.js';
+import { unitCardHTML, characterCardHTML, fallbackArt } from '/cards.js';
+import { unitImage } from '/shared/cards.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -117,16 +119,6 @@ $('#btn-ready').onclick = () => {
 };
 $('#btn-start').onclick = () => act({ type: 'start' });
 
-function unitCard(type) {
-  const d = UNITS[type];
-  const modes = Object.entries(d.modes).map(([m, s]) => {
-    const ws = s.weapons.map((w) => `${w.name} ${w.dice}d ${w.min === w.max ? w.min : `${w.min}-${w.max}`}${w.pierce ? ' P' : ''}${w.ammo ? ` [${d.ammo[w.ammo]}]` : ''}`).join(', ') || 'nessuna arma';
-    return `<div class="mode">${m !== 'std' ? `<b>${MODE_LABELS[m]}</b> ` : ''}MOV ${s.mov} · DIF ${s.def}+${s.fly ? ' · volo' : ''}<div class="wl">${esc(ws)}</div></div>`;
-  }).join('');
-  const tr = d.traits.map((t) => TRAITS[t].split(':')[0]).join(', ');
-  return el('div', { class: 'ucard', html: `<div class="uhead"><span>${esc(d.name)}</span><span class="pc">${d.cost} PC</span></div><div class="muted">PS ${d.hp}${tr ? ` · ${esc(tr)}` : ''}</div>${modes}<div class="small"><a href="${d.src}" target="_blank" rel="noopener">scheda tecnica</a></div>` });
-}
-
 function renderLobby() {
   const s = state;
   const mine = s.players.find((p) => p.id === me);
@@ -179,26 +171,29 @@ function renderLobby() {
   detail.hidden = !mine.faction;
   if (!mine.faction) return;
   const f = FACTIONS[mine.faction];
-  const cl = $('#commander-list'); cl.innerHTML = '';
+  const cl = $('#commander-list'); cl.innerHTML = ''; cl.className = 'card-choices';
   for (const c of f.commanders) {
-    cl.append(el('button', { class: `choice ${mine.commander === c.id ? 'on' : ''}`, onclick: () => act({ type: 'chooseCommander', commander: c.id }) },
-      el('b', {}, c.name), el('span', {}, c.text)));
+    const b = el('button', { class: `card-choice ${mine.commander === c.id ? 'on' : ''}`, title: 'Scegli come comandante', onclick: () => act({ type: 'chooseCommander', commander: c.id }) });
+    b.innerHTML = characterCardHTML(mine.faction, c.id);
+    cl.append(b);
   }
-  const al = $('#ace-list'); al.innerHTML = '';
+  const al = $('#ace-list'); al.innerHTML = ''; al.className = 'card-choices';
   for (const a of f.aces) {
     const on = mine.aces.includes(a.id);
-    al.append(el('button', {
-      class: `choice ${on ? 'on' : ''}`,
+    const b = el('button', {
+      class: `card-choice ${on ? 'on' : ''}`, title: on ? 'Asso scelto' : 'Scegli come asso',
       onclick: () => {
         let next = on ? mine.aces.filter((x) => x !== a.id) : [...mine.aces, a.id];
         if (next.length > 2) next = next.slice(-2);
         if (next.length === 2) act({ type: 'chooseAces', aces: next });
         else { mine.aces = next; renderLobby(); }
       },
-    }, el('b', {}, a.name), el('span', {}, `${UNITS[a.unit].name} (${MODE_LABELS[a.mode]}) · ${a.text}`)));
+    });
+    b.innerHTML = characterCardHTML(mine.faction, a.id);
+    al.append(b);
   }
   const up = $('#unit-preview'); up.innerHTML = '';
-  for (const t of f.units) up.append(unitCard(t));
+  up.innerHTML = f.units.map((t) => unitCardHTML(t)).join('');
 }
 
 // ───────── Mappa SVG ─────────
@@ -531,6 +526,11 @@ function renderUnitBox() {
   box.append(el('div', { class: 'box-title' }, el('span', { style: `color:${FACTIONS[owner.faction].color}` }, owner.name), el('a', { href: d.src, target: '_blank', rel: 'noopener' }, 'scheda')));
   box.append(el('div', { class: 'uname' }, d.name));
   if (ace) box.append(el('div', { class: 'ace' }, `★ ${ace.name}: +1 dado, ${ace.text}`));
+  const art = el('div', { class: 'mini-art', title: 'Apri la carta', style: 'cursor:pointer', onclick: () => openCards(u) });
+  art.innerHTML = fallbackArt(d.kind, FACTIONS[owner.faction].color, `m-${u.id}`);
+  const src = unitImage(u.type, u.mode);
+  if (src) art.append(el('img', { src, alt: d.name, referrerpolicy: 'no-referrer', onerror: function () { this.remove(); } }));
+  box.append(art);
   box.append(el('div', { class: 'hpbar' }, el('div', { style: `width:${100 * u.hp / u.maxHp}%` })));
   box.append(el('div', { class: 'row', html: `<span>PS <b>${u.hp}/${u.maxHp}</b></span><span>MOV <b>${unitMov(state, u)}</b></span><span>DIF <b>${ms.def}+</b></span><span>${ms.fly ? 'in volo' : 'a terra'}</span>${Object.entries(u.ammo || {}).map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}` }));
   if (d.traits.length) box.append(el('div', { class: 'row' }, d.traits.map((t) => el('span', { class: 'status', title: TRAITS[t] }, TRAITS[t].split(':')[0]))));
@@ -667,11 +667,19 @@ function showDice(roll) {
   showDice._t = setTimeout(() => { t.hidden = true; }, 3500);
 }
 
+function openCards(u) {
+  const owner = state.players.find((p) => p.id === u.owner);
+  const body = $('#card-modal-body');
+  body.innerHTML = unitCardHTML(u.type, { mode: u.mode }) + (u.ace ? characterCardHTML(owner.faction, u.ace) : '');
+  $('#card-modal').hidden = false;
+}
+$('#card-modal').addEventListener('click', () => { $('#card-modal').hidden = true; });
+
 $('#btn-help').onclick = () => { $('#help').hidden = false; };
 $('#help-close').onclick = () => { $('#help').hidden = true; };
 $('#help').addEventListener('click', (e) => { if (e.target.id === 'help') $('#help').hidden = true; });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { ui.sel = null; ui.weapon = null; ui.buy = null; ui.power = false; $('#help').hidden = true; if (state) renderGame(); }
+  if (e.key === 'Escape') { ui.sel = null; ui.weapon = null; ui.buy = null; ui.power = false; $('#help').hidden = true; $('#card-modal').hidden = true; if (state) renderGame(); }
 });
 
 void distance;

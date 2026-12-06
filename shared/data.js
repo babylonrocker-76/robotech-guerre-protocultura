@@ -127,9 +127,9 @@ export const UNITS = {
     modes: single(4, 4, [W('tarantula', 'Granate Tarantula', 3, 1, 3, { ammo: 'granate' }), W('laser', 'Laser alla testa E-5', 2, 1, 3)]),
   },
   golem: {
-    name: 'QPR-19 Golem', short: 'GOL', faction: 'southern', cost: 5, hp: 7, kind: 'mecha',
-    traits: ['artiglieria'], src: SRC + 'Mecha/Golem.html',
-    modes: single(2, 4, [W('cannoni', 'Cannoni pesanti', 4, 2, 7, { pierce: true })]),
+    name: 'QPR-19 Golem (robot GMP)', short: 'GOL', faction: 'southern', cost: 3, hp: 4, kind: 'mecha',
+    traits: ['spotter'], src: SRC + 'Mecha/Golem.html',
+    modes: single(3, 4, [W('cannone', 'Cannone a impulsi', 3, 1, 3)]),
   },
   triton: {
     name: 'TPA-1 Triton', short: 'TRI', faction: 'southern', cost: 2, hp: 2, kind: 'powerarmor',

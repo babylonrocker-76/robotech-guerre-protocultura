@@ -1,0 +1,103 @@
+/* Carte collezionabili: dimensioni in em, formato 63 x 88 mm */
+.tcard {
+  --fc: #3b82f6;
+  font-size: 14px;
+  width: 21em; height: 29.33em;
+  position: relative; display: flex; flex-direction: column; gap: .35em;
+  padding: .55em .6em .45em;
+  border-radius: .9em;
+  color: #eef2ff;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--fc) 38%, #0b1020) 0%, #0c1226 42%, #070b17 100%);
+  border: .22em solid var(--fc);
+  box-shadow: 0 0 0 .12em #0007, 0 .6em 1.6em #000a, inset 0 0 2em color-mix(in srgb, var(--fc) 20%, transparent);
+  overflow: hidden; text-align: left; line-height: 1.2;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.tcard::before { /* riflesso olografico */
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 45%, transparent 60%);
+}
+.tc-head { display: flex; align-items: center; justify-content: space-between; gap: .4em; }
+.tc-name { font-weight: 900; font-size: 1.08em; letter-spacing: .02em; text-shadow: 0 1px 2px #000; line-height: 1.05; }
+.tc-cost {
+  flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 900; font-size: 1.05em; color: #1a1200;
+  background: radial-gradient(circle at 35% 30%, #fff7cc, #fbbf24 45%, #b45309);
+  border: .1em solid #fde68a; box-shadow: 0 0 .5em #f59e0b88;
+}
+.tc-cost.cmd, .tc-cost.ace { font-size: 1.2em; }
+.tc-type {
+  font-size: .68em; text-transform: uppercase; letter-spacing: .08em; color: #c7d2fe;
+  border-bottom: 1px solid color-mix(in srgb, var(--fc) 60%, transparent); padding-bottom: .25em;
+}
+.tc-art {
+  position: relative; height: 9.6em; flex: none; border-radius: .5em; overflow: hidden;
+  border: .12em solid color-mix(in srgb, var(--fc) 70%, #fff3); background: #05070f;
+}
+.tc-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.tc-art .tc-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-noimg { position: absolute; right: .4em; bottom: .3em; font-size: .55em; color: #fff9; text-transform: uppercase; letter-spacing: .06em; }
+.tc-portrait .tc-bg { object-fit: cover; opacity: .5; filter: saturate(.6); background: #05070f; }
+.tc-portrait .tc-medal { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
+.tc-stats > div {
+  text-align: center; background: #0008; border: 1px solid color-mix(in srgb, var(--fc) 55%, transparent);
+  border-radius: .4em; padding: .15em 0;
+}
+.tc-stats b { display: block; font-size: 1.15em; color: #fde68a; }
+.tc-stats span { font-size: .6em; text-transform: uppercase; letter-spacing: .08em; color: #a5b4fc; }
+.tc-stats.multi { grid-template-columns: 3em 1fr; }
+.tc-stats.multi .tc-hp { display: flex; flex-direction: column; justify-content: center; }
+.tc-modes { display: flex; flex-direction: column; gap: .1em; padding: .15em .35em !important; text-align: left !important; }
+.tc-modes > div { display: grid; grid-template-columns: 5.2em 1fr 1fr; font-size: .72em; }
+.tc-modes .tc-ml { color: #fff; font-weight: 700; font-size: 1em; text-transform: none; letter-spacing: 0; }
+.tc-modes span { font-size: 1em; text-transform: none; letter-spacing: 0; color: #c7d2fe; }
+.tc-modes b { display: inline; font-size: 1em; }
+.tc-weapons { display: flex; flex-direction: column; gap: .12em; }
+.tc-w { display: flex; justify-content: space-between; gap: .4em; font-size: .7em; padding: .12em .3em; background: #ffffff0d; border-radius: .25em; }
+.tc-wn { color: #e0e7ff; }
+.tc-wv { white-space: nowrap; color: #fde68a; font-weight: 700; }
+.tc-wv i { color: #93c5fd; font-style: normal; font-weight: 600; }
+.tc-mtag { color: #93c5fd; font-size: .9em; }
+.tc-tag { display: inline-block; font-size: .85em; padding: 0 .25em; border-radius: .2em; margin-left: .15em; color: #111; }
+.tc-tag.p { background: #f87171; }
+.tc-tag.a { background: #93c5fd; }
+.tc-traits { display: flex; flex-wrap: wrap; gap: .25em; }
+.tc-trait { font-size: .62em; padding: .1em .4em; border-radius: 1em; background: color-mix(in srgb, var(--fc) 35%, #000); border: 1px solid color-mix(in srgb, var(--fc) 80%, #fff3); }
+.tc-specs { display: flex; flex-wrap: wrap; gap: .1em .6em; font-size: .62em; color: #cbd5e1; }
+.tc-specs em { font-style: normal; color: #94a3b8; text-transform: uppercase; font-size: .9em; letter-spacing: .05em; }
+.tc-lore { margin: 0; font-size: .66em; font-style: italic; color: #cbd5e1; flex: 1; overflow: hidden; }
+.tc-foot {
+  display: flex; justify-content: space-between; gap: .4em; font-size: .52em; color: #94a3b8;
+  border-top: 1px solid #ffffff1f; padding-top: .25em; margin-top: auto;
+}
+.tc-foot a { color: #93c5fd; text-decoration: none; }
+/* Personaggi */
+.tcard.char { border-color: #fbbf24; background: linear-gradient(160deg, color-mix(in srgb, var(--fc) 30%, #1a1405) 0%, #0f0c06 55%, #070b17 100%); }
+.tcard.char.ace { border-color: color-mix(in srgb, var(--fc) 50%, #fbbf24); }
+.tc-effect { background: #0009; border: 1px solid #fbbf2477; border-radius: .45em; padding: .35em .45em; display: flex; flex-direction: column; gap: .15em; }
+.tc-effect b { font-size: .65em; text-transform: uppercase; letter-spacing: .1em; color: #fbbf24; }
+.tc-effect span { font-size: .78em; font-weight: 700; }
+.tc-effect small { font-size: .6em; color: #94a3b8; }
+.tc-mount { font-size: .68em; color: #e0e7ff; }
+.tc-mount em { font-style: normal; color: #fbbf24; text-transform: uppercase; font-size: .9em; letter-spacing: .06em; }
+.tc-mount span { color: #94a3b8; }
+
+/* Griglia catalogo */
+.card-grid { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+.card-modal { position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; z-index: 40; }
+.card-modal[hidden] { display: none; }
+.card-modal .tcard { font-size: 17px; }
+.mini-art { height: 90px; border-radius: 8px; overflow: hidden; position: relative; margin: 6px 0; background: #05070f; border: 1px solid var(--line, #2a3658); }
+.mini-art img, .mini-art svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.mini-art img { background: #fff; }
+
+@media print {
+  @page { size: A4; margin: 8mm; }
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .card-grid { gap: 3mm; justify-content: flex-start; }
+  .tcard { font-size: 3mm; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

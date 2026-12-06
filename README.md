@@ -35,11 +35,22 @@ Le regole complete sono nel documento di design e nel pulsante **Regole** in par
 Se un giocatore ricarica la pagina o perde la connessione rientra automaticamente al suo posto.
 Lo stato delle partite è in memoria: riavviare il container chiude le partite in corso.
 
+## Carte
+
+La pagina `/carte.html` mostra le 72 carte del gioco (36 unità e 36 personaggi), filtrabili per fazione e stampabili
+in formato 63 × 88 mm. Le carte compaiono anche nella lobby e in partita (clic sull'immagine dell'unità selezionata).
+
+Le immagini dei mecha non sono incluse nel repository: il browser le carica direttamente dal
+[Robotech Reference Guide](https://www.robotech-reference-guide.org/), e ogni carta rimanda alla scheda originale.
+Se un'immagine non è disponibile la carta usa un'illustrazione originale. I ritratti dei personaggi sono medaglioni originali.
+
 ## Struttura
 
 | Cartella | Contenuto |
 | --- | --- |
 | `shared/data.js` | Fazioni, unità, personaggi, terreni e costanti di gioco (modifica qui per bilanciare) |
+| `shared/cards.js` | Immagini, schede tecniche e descrizioni per le carte |
+| `public/cards.js`, `public/carte.html` | Disegno delle carte e catalogo stampabile |
 | `shared/rules.js` | Geometria esagonale, mappa, movimento e calcolo degli attacchi (usato da server e browser) |
 | `server/game.js` | Motore di gioco autoritativo (lobby, turni, combattimento, vittoria) |
 | `server/index.js` | Server Express + WebSocket, stanze e riconnessione |

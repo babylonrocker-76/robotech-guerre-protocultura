@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robotech: Guerre della Protocultura</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cards.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 29,9 29,23 16,30 3,23 3,9' fill='%23f59e0b'/></svg>">
 </head>
 <body>
@@ -26,6 +27,7 @@
           <button id="btn-join">Entra</button>
         </div>
       </div>
+      <a class="cards-link" href="/carte.html" target="_blank">Sfoglia le carte di unità e personaggi →</a>
       <p class="fine">Progetto amatoriale per fan. Robotech e i nomi correlati appartengono ai rispettivi proprietari.
         Dati tecnici ispirati al <a href="https://www.robotech-reference-guide.org/Mecha/mecha.html" target="_blank" rel="noopener">Robotech Reference Guide</a>.</p>
     </div>
@@ -43,6 +45,7 @@
         <input id="share-link" readonly>
         <button id="btn-copy">Copia</button>
       </div>
+      <a href="/carte.html" target="_blank" class="ghost-link">Carte</a>
       <button id="btn-leave" class="ghost">Esci</button>
     </header>
     <div class="lobby-body">
@@ -76,6 +79,7 @@
       <div class="brand">ROBOTECH <span>Guerre della Protocultura</span></div>
       <div id="round-info" class="round-info"></div>
       <div id="players-bar" class="players-bar"></div>
+      <a href="/carte.html" target="_blank" class="ghost-link small">Carte</a>
       <button id="btn-help" class="ghost small">Regole</button>
     </header>
     <main class="game-main">
@@ -128,6 +132,7 @@
     </div>
   </div>
 
+  <div id="card-modal" class="card-modal" hidden><div id="card-modal-body" class="card-grid"></div></div>
   <div id="toast" class="toast" hidden></div>
   <script type="module" src="client.js"></script>
 </body>
