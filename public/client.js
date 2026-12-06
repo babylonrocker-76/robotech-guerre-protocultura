@@ -4,8 +4,8 @@ import {
   key, parseKey, reachable, deployHexes, modeStats, unitMov, attackInfo, canAttackWith, targetsFor,
   incomeFor, tileAt, aceOf, distance,
 } from '/shared/rules.js';
-import { unitCardHTML, characterCardHTML, fallbackArt } from '/cards.js';
-import { unitImage } from '/shared/cards.js';
+import { unitCardHTML, characterCardHTML } from '/cards.js';
+import { unitArt } from '/art.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -527,9 +527,7 @@ function renderUnitBox() {
   box.append(el('div', { class: 'uname' }, d.name));
   if (ace) box.append(el('div', { class: 'ace' }, `★ ${ace.name}: +1 dado, ${ace.text}`));
   const art = el('div', { class: 'mini-art', title: 'Apri la carta', style: 'cursor:pointer', onclick: () => openCards(u) });
-  art.innerHTML = fallbackArt(d.kind, FACTIONS[owner.faction].color, `m-${u.id}`);
-  const src = unitImage(u.type, u.mode);
-  if (src) art.append(el('img', { src, alt: d.name, referrerpolicy: 'no-referrer', onerror: function () { this.remove(); } }));
+  art.innerHTML = unitArt(u.type, owner.faction, FACTIONS[owner.faction].color, u.mode);
   box.append(art);
   box.append(el('div', { class: 'hpbar' }, el('div', { style: `width:${100 * u.hp / u.maxHp}%` })));
   box.append(el('div', { class: 'row', html: `<span>PS <b>${u.hp}/${u.maxHp}</b></span><span>MOV <b>${unitMov(state, u)}</b></span><span>DIF <b>${ms.def}+</b></span><span>${ms.fly ? 'in volo' : 'a terra'}</span>${Object.entries(u.ammo || {}).map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}` }));

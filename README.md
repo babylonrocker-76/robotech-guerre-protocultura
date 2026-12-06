@@ -42,7 +42,7 @@ in formato 63 × 88 mm. Le carte compaiono anche nella lobby e in partita (clic 
 
 Le immagini dei mecha non sono incluse nel repository: il browser le carica direttamente dal
 [Robotech Reference Guide](https://www.robotech-reference-guide.org/), e ogni carta rimanda alla scheda originale.
-Se un'immagine non è disponibile la carta usa un'illustrazione originale. I ritratti dei personaggi sono medaglioni originali.
+Ogni carta ha un illustrazione originale in SVG (mecha e ritratti); la foto della scheda del sito compare come riquadro "SCHEDA" quando disponibile.
 
 ## Struttura
 

@@ -16,9 +16,14 @@
   break-inside: avoid; page-break-inside: avoid;
 }
 .tcard::before { /* riflesso olografico */
-  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 45%, transparent 60%);
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 3;
+  background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.10) 40%, rgba(147,197,253,.08) 48%, transparent 62%);
 }
+.tcard::after { /* cornice interna a filetto */
+  content: ""; position: absolute; inset: .28em; pointer-events: none; border-radius: .65em;
+  border: 1px solid color-mix(in srgb, var(--fc) 55%, #fff4);
+}
+.tc-head { background: linear-gradient(90deg, color-mix(in srgb, var(--fc) 45%, #000) , transparent); margin: -.1em -.15em 0; padding: .15em .2em .15em .4em; border-radius: .4em; }
 .tc-head { display: flex; align-items: center; justify-content: space-between; gap: .4em; }
 .tc-name { font-weight: 900; font-size: 1.08em; letter-spacing: .02em; text-shadow: 0 1px 2px #000; line-height: 1.05; }
 .tc-cost {
@@ -33,14 +38,23 @@
   border-bottom: 1px solid color-mix(in srgb, var(--fc) 60%, transparent); padding-bottom: .25em;
 }
 .tc-art {
-  position: relative; height: 9.6em; flex: none; border-radius: .5em; overflow: hidden;
+  position: relative; height: 10.2em; flex: none; border-radius: .5em; overflow: hidden;
   border: .12em solid color-mix(in srgb, var(--fc) 70%, #fff3); background: #05070f;
+  box-shadow: inset 0 0 1.2em #000c;
+  clip-path: polygon(0 0, calc(100% - .9em) 0, 100% .9em, 100% 100%, .9em 100%, 0 calc(100% - .9em));
 }
-.tc-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.tc-art .tc-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tc-noimg { position: absolute; right: .4em; bottom: .3em; font-size: .55em; color: #fff9; text-transform: uppercase; letter-spacing: .06em; }
-.tc-portrait .tc-bg { object-fit: cover; opacity: .5; filter: saturate(.6); background: #05070f; }
-.tc-portrait .tc-medal { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-svgart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tc-scan { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), linear-gradient(180deg, transparent 60%, #0008); }
+.tc-photo {
+  position: absolute; right: .35em; bottom: .35em; width: 5.4em; height: 4.2em; z-index: 2;
+  background: #f8fafc; border: .14em solid #e2e8f0; border-radius: .25em; overflow: hidden;
+  box-shadow: 0 .2em .6em #000c; transform: rotate(2.5deg);
+}
+.tc-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tc-photo span { position: absolute; left: 0; right: 0; bottom: 0; font-size: .42em; text-align: center; background: #b91c1ccc; color: #fff; letter-spacing: .2em; font-weight: 800; }
+.tc-mini { position: absolute; right: .35em; bottom: .35em; width: 6em; height: 3.25em; border: .12em solid #fbbf24; border-radius: .25em; overflow: hidden; z-index: 2; box-shadow: 0 .2em .6em #000c; }
+.tc-ini { position: absolute; left: .5em; top: .35em; font-weight: 900; font-size: 1.1em; color: #fde68a; text-shadow: 0 1px 3px #000; letter-spacing: .05em; z-index: 2; }
 .tc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
 .tc-stats > div {
   text-align: center; background: #0008; border: 1px solid color-mix(in srgb, var(--fc) 55%, transparent);

@@ -1,6 +1,7 @@
 // Rendering delle carte di unità e personaggi (HTML)
 import { FACTIONS, UNITS, TRAITS, MODE_LABELS, RULES } from '/shared/data.js';
 import { UNIT_CARDS, CHARACTER_CARDS, SOURCE_NAME, unitImage } from '/shared/cards.js';
+import { unitArt, portraitArt } from '/art.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -31,10 +32,10 @@ export function fallbackArt(kind, color, label) {
   </svg>`;
 }
 
-function artBlock(src, kind, color, label, alt) {
-  const fb = fallbackArt(kind, color, label);
-  if (!src) return `<div class="tc-art">${fb}<span class="tc-noimg">illustrazione originale</span></div>`;
-  return `<div class="tc-art">${fb}<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
+// Illustrazione originale grande + foto della scheda del sito come riquadro "dossier"
+function artBlock(type, faction, color, mode, photo, link, alt) {
+  const inset = photo ? `<a class="tc-photo" href="${esc(link)}" target="_blank" rel="noopener" title="Foto dalla scheda del ${SOURCE_NAME}"><img src="${esc(photo)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><span>SCHEDA</span></a>` : '';
+  return `<div class="tc-art">${unitArt(type, faction, color, mode)}${inset}<div class="tc-scan"></div></div>`;
 }
 
 function weaponRows(d) {
@@ -87,7 +88,7 @@ export function unitCardHTML(type, opts = {}) {
   return `<article class="tcard" style="--fc:${f.color}" data-faction="${d.faction}" data-kind="unit">
     <header class="tc-head"><span class="tc-name">${esc(d.name)}</span><span class="tc-cost" title="Costo in Protocultura">${d.cost}</span></header>
     <div class="tc-type">${esc(KIND_LABEL[d.kind] || d.kind)} · ${esc(c.role || '')}</div>
-    ${artBlock(src, d.kind, f.color, type, d.name)}
+    ${artBlock(type, d.faction, f.color, opts.mode, src, d.src, d.name)}
     ${statRows(d)}
     <div class="tc-weapons">${weaponRows(d)}</div>
     ${traits ? `<div class="tc-traits">${traits}</div>` : ''}
@@ -111,15 +112,10 @@ export function characterCardHTML(factionId, charId) {
   const unitType = ace ? ace.unit : null;
   const bg = unitType ? unitImage(unitType, ace.mode) : null;
   const ini = initials(ch.name);
-  const portrait = `<div class="tc-art tc-portrait">
-      ${bg ? `<img class="tc-bg" src="${esc(bg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-      <svg viewBox="0 0 200 160" class="tc-medal" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="100,14 150,40 150,100 100,146 50,100 50,40" fill="rgba(5,8,18,.82)" stroke="${f.color}" stroke-width="4"/>
-        <polygon points="100,26 140,47 140,95 100,133 60,95 60,47" fill="none" stroke="#fde68a" stroke-width="1.5" opacity=".7"/>
-        <text x="100" y="92" text-anchor="middle" font-size="44" font-weight="900" fill="#fde68a" font-family="Segoe UI, sans-serif">${esc(ini)}</text>
-        ${cmd ? '<g fill="#fde68a"><polygon points="84,112 92,104 100,112 108,104 116,112 116,118 108,110 100,118 92,110 84,118"/></g>'
-    : '<text x="100" y="124" text-anchor="middle" font-size="18" fill="#fde047">★</text>'}
-      </svg></div>`;
+  const portrait = `<div class="tc-art tc-portrait">${portraitArt(ch.name, factionId, f.color, !!cmd, 0, charId)}
+      ${unitType ? `<div class="tc-mini">${unitArt(unitType, factionId, f.color, ace.mode)}</div>` : ''}
+      <span class="tc-ini">${esc(ini)}</span><div class="tc-scan"></div></div>`;
+  void bg;
   let effect;
   if (cmd) {
     effect = `<div class="tc-effect"><b>Comandante</b><span>${esc(cmd.text)}</span><small>Effetto passivo per tutta la partita</small></div>`;
