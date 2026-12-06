@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robotech: Guerre della Protocultura</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 29,9 29,23 16,30 3,23 3,9' fill='%23f59e0b'/></svg>">
+</head>
+<body>
+  <!-- Schermata iniziale -->
+  <section id="screen-home" class="screen active">
+    <div class="home-card">
+      <div class="logo">
+        <span class="logo-top">ROBOTECH</span>
+        <span class="logo-sub">Guerre della Protocultura</span>
+      </div>
+      <p class="tagline">Wargame tattico a esagoni per 2-4 comandanti, ognuno dal proprio browser.</p>
+      <label>Nome del pilota
+        <input id="in-name" maxlength="20" placeholder="Es. Skull Leader">
+      </label>
+      <div class="home-actions">
+        <button id="btn-create" class="primary">Crea una nuova stanza</button>
+        <div class="join-row">
+          <input id="in-code" maxlength="4" placeholder="CODICE" autocomplete="off">
+          <button id="btn-join">Entra</button>
+        </div>
+      </div>
+      <p class="fine">Progetto amatoriale per fan. Robotech e i nomi correlati appartengono ai rispettivi proprietari.
+        Dati tecnici ispirati al <a href="https://www.robotech-reference-guide.org/Mecha/mecha.html" target="_blank" rel="noopener">Robotech Reference Guide</a>.</p>
+    </div>
+  </section>
+
+  <!-- Lobby -->
+  <section id="screen-lobby" class="screen">
+    <header class="lobby-head">
+      <div>
+        <div class="muted">Stanza</div>
+        <div class="room-code" id="lobby-code">----</div>
+      </div>
+      <div class="share">
+        <span class="muted">Invita gli altri con questo link:</span>
+        <input id="share-link" readonly>
+        <button id="btn-copy">Copia</button>
+      </div>
+      <button id="btn-leave" class="ghost">Esci</button>
+    </header>
+    <div class="lobby-body">
+      <div class="lobby-players">
+        <h2>Comandanti (<span id="lobby-count">0</span>/4)</h2>
+        <ul id="lobby-list"></ul>
+        <div class="lobby-buttons">
+          <button id="btn-ready" class="primary">Sono pronto</button>
+          <button id="btn-start" class="accent" hidden>Avvia la partita</button>
+        </div>
+        <p class="muted small" id="lobby-hint"></p>
+      </div>
+      <div class="lobby-choices">
+        <h2>1. Scegli la fazione</h2>
+        <div id="faction-grid" class="faction-grid"></div>
+        <div id="faction-detail" hidden>
+          <h2>2. Scegli il comandante</h2>
+          <div id="commander-list" class="choice-list"></div>
+          <h2>3. Scegli 2 assi</h2>
+          <div id="ace-list" class="choice-list"></div>
+          <h2>Unità della fazione</h2>
+          <div id="unit-preview" class="unit-preview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partita -->
+  <section id="screen-game" class="screen">
+    <header class="topbar">
+      <div class="brand">ROBOTECH <span>Guerre della Protocultura</span></div>
+      <div id="round-info" class="round-info"></div>
+      <div id="players-bar" class="players-bar"></div>
+      <button id="btn-help" class="ghost small">Regole</button>
+    </header>
+    <main class="game-main">
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <div id="dice-toast" class="dice-toast" hidden></div>
+        <div id="banner" class="banner" hidden></div>
+      </div>
+      <aside class="side">
+        <div id="turn-box" class="box turn-box"></div>
+        <div id="unit-box" class="box unit-box"></div>
+        <div class="box">
+          <div class="box-title">Rinforzi <span id="pc-label" class="pc"></span></div>
+          <div id="shop" class="shop"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">Potere di fazione</div>
+          <div id="power-box"></div>
+        </div>
+        <div class="box log-box">
+          <div class="tabs">
+            <button class="tab active" data-tab="log">Registro</button>
+            <button class="tab" data-tab="chat">Chat <span id="chat-badge" class="badge" hidden></span></button>
+          </div>
+          <div id="log" class="log"></div>
+          <div id="chat" class="log" hidden></div>
+          <form id="chat-form" class="chat-form" hidden>
+            <input id="chat-input" maxlength="300" placeholder="Scrivi un messaggio...">
+            <button>Invia</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <div id="help" class="modal" hidden>
+    <div class="modal-card">
+      <button class="close" id="help-close">×</button>
+      <h2>Regole in breve</h2>
+      <ul>
+        <li><b>Obiettivo:</b> 15 Punti Vittoria (PV), oppure più PV alla fine del round 10, oppure essere l'ultimo con la base intatta.</li>
+        <li><b>PV:</b> a fine round +1 per ogni Pozzo di Protocultura controllato, +2 per la Matrice centrale. +1 per unità nemica distrutta (+2 se asso), +5 per una base nemica.</li>
+        <li><b>Protocultura (PC):</b> a inizio turno ricevi 3 + 1 per Pozzo + 2 per la Matrice + bonus. Spendila per schierare rinforzi entro 2 esagoni dalla base.</li>
+        <li><b>Unità:</b> ogni unità può muovere una volta e attaccare una volta, in qualsiasi ordine. L'artiglieria non attacca se si è mossa. I Veritech possono trasformarsi gratis prima di muovere.</li>
+        <li><b>Terreno:</b> rovine e foresta costano 2 e danno +1 difesa; montagna costa 3 e dà +2; l'acqua è invalicabile a terra. Le unità in volo pagano sempre 1 ma non hanno copertura.</li>
+        <li><b>Attacco:</b> tiri un d6 per dado; ogni risultato pari o superiore alla difesa del bersaglio è un colpo (1 danno). Le armi perforanti fanno 2 danni con il 6.</li>
+        <li><b>Come si gioca:</b> clicca una tua unità, poi un esagono evidenziato per muoverla, oppure scegli un'arma e clicca un bersaglio rosso.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="client.js"></script>
+</body>
+</html>

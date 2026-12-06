@@ -1,0 +1,8 @@
+services:
+  robotech:
+    build: .
+    image: robotech-guerre-protocultura:latest
+    container_name: robotech
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
